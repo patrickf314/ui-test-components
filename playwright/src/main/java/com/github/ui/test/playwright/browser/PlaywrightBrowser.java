@@ -5,18 +5,19 @@ import com.github.ui.test.core.context.UiTestContext;
 import com.github.ui.test.playwright.PlaywrightUiTestEnvironment;
 import com.github.ui.test.playwright.context.PlaywrightContext;
 import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.Tracing;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.time.Duration;
 import java.util.List;
 
 @Slf4j
 @RequiredArgsConstructor
 public class PlaywrightBrowser implements UiTestBrowser {
 
-    private final Duration defaultTimeout;
+    private final PlaywrightUiTestEnvironment.Options options;
+    private final Playwright playwright;
     private final Browser browser;
 
     @Override
@@ -27,7 +28,7 @@ public class PlaywrightBrowser implements UiTestBrowser {
                 ))
         );
 
-        if (!PlaywrightUiTestEnvironment.getEnvironment().getOptions().isTracesDisabled()) {
+        if (!options.isTracesDisabled()) {
             browserContext.tracing().start(
                     new Tracing.StartOptions()
                             .setScreenshots(true)
@@ -37,11 +38,12 @@ public class PlaywrightBrowser implements UiTestBrowser {
         }
 
         log.info("Created test context for {}", testName);
-        return new PlaywrightContext(defaultTimeout, outputDirectory, testName, browserContext, properties);
+        return new PlaywrightContext(options, outputDirectory, testName, browserContext, properties);
     }
 
     @Override
     public void stop() {
         browser.close();
+        playwright.close();
     }
 }

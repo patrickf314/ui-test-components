@@ -16,7 +16,6 @@ import org.mapstruct.factory.Mappers;
 
 import java.io.File;
 import java.nio.file.Paths;
-import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -28,7 +27,7 @@ public class PlaywrightContext implements UiTestContext {
 
     private static final PlaywrightCookieMapper COOKIE_MAPPER = Mappers.getMapper(PlaywrightCookieMapper.class);
 
-    private final Duration defaultTimeout;
+    private final PlaywrightUiTestEnvironment.Options options;
     private final String outputDirectory;
     private final String testName;
     private final BrowserContext browserContext;
@@ -43,7 +42,6 @@ public class PlaywrightContext implements UiTestContext {
     public void close(boolean testFailed) {
         log.info("Closing test context for {}", testName);
 
-        var options = PlaywrightUiTestEnvironment.getEnvironment().getOptions();
         if (!options.isTracesDisabled()) {
             if (testFailed || !options.isTracesOnlyOnFailure()) {
                 var path = Paths.get(outputDirectory, "traces", testName.replace('.', File.separatorChar) + ".zip");
@@ -60,7 +58,7 @@ public class PlaywrightContext implements UiTestContext {
     @Override
     public <T extends UiTestPage> T openNewPage(Function<UiTestPageContext, T> pageConstructor, String newBaseUrl, String path) {
         var page = browserContext.newPage();
-        page.setDefaultTimeout(defaultTimeout.toMillis());
+        page.setDefaultTimeout(options.getTimeout().toMillis());
         page.navigate(newBaseUrl + path);
         var pageContext = new PlaywrightPageContext(newBaseUrl, page, properties);
         return pageContext.waitForPage(pageConstructor);

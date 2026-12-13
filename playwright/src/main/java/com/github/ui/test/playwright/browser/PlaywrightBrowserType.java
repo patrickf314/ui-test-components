@@ -25,11 +25,16 @@ public enum PlaywrightBrowserType implements UiTestBrowserType {
     public UiTestBrowser startBrowser() {
         var environment = PlaywrightUiTestEnvironment.getEnvironment();
         var options = environment.getOptions();
-        var playwright = environment.getPlaywright();
+        var playwright = Playwright.create();
 
-        playwright.selectors().setTestIdAttribute(options.getTestIdAttribute());
+        try {
+            playwright.selectors().setTestIdAttribute(options.getTestIdAttribute());
 
-        var browser = browserType.apply(playwright).launch();
-        return new PlaywrightBrowser(options.getTimeout(), browser);
+            var browser = browserType.apply(playwright).launch();
+            return new PlaywrightBrowser(options, playwright, browser);
+        } catch (RuntimeException e) {
+            playwright.close();
+            throw e;
+        }
     }
 }

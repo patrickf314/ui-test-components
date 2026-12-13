@@ -19,8 +19,15 @@ import java.util.UUID;
 
 import static com.github.ui.test.core.assertion.UiTestAssertions.assertThat;
 
+/**
+ * Example UI test.
+ * <p>
+ * The environment and browser are created per test class instance, so test classes can run in parallel
+ * (see {@code junit-platform.properties}).
+ */
 @Testcontainers
 @ExtendWith(UiTestResultExtension.class)
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class PlaywrightExampleUiTest {
 
     private static final PlaywrightBrowserType BROWSER_TYPE = PlaywrightBrowserType.FIREFOX;
@@ -30,24 +37,24 @@ class PlaywrightExampleUiTest {
             .withCopyFileToContainer(MountableFile.forClasspathResource("test.html"), "/usr/local/apache2/htdocs/")
             .withExposedPorts(80);
 
-    private static UiTestBrowser browser;
+    private UiTestBrowser browser;
     private UiTestContext context;
 
     @BeforeAll
-    static void setupPlaywrightEnvironment() {
+    void setupPlaywrightEnvironment() {
         PlaywrightUiTestEnvironment.setup(new PlaywrightUiTestEnvironment.Options().withTracesOnlyOnFailure(true));
         browser = BROWSER_TYPE.startBrowser();
     }
 
     @AfterAll
-    static void stopBrowser() {
+    void stopBrowser() {
         browser.stop();
         UiTestEnvironment.getEnvironment().close();
     }
 
     @BeforeEach
     void setupTest(TestInfo testInfo) {
-        context = browser.createNewTestContext(baseUrl(), "target/ui-tests", testName(testInfo));
+        context = browser.createNewTestContext("target/ui-tests", testName(testInfo));
     }
 
     @AfterEach

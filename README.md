@@ -26,6 +26,24 @@ framework.
 
 The Playwright artifact contains an implementation of the Playwright framework for UI-Tests
 
+### Parallel execution
+
+The `UiTestEnvironment` is registered per thread and each browser started via `PlaywrightBrowserType#startBrowser`
+uses its own Playwright instance. Thus, UI tests can run in parallel as long as
+each thread sets up and closes its own environment (`PlaywrightUiTestEnvironment.setup(...)` / `close()`)
+and uses its own browser.
+With JUnit 5, this can be achieved by running test classes concurrently while the methods of a class
+run in the same thread (e.g. in `junit-platform.properties`):
+
+```properties
+junit.jupiter.execution.parallel.enabled=true
+junit.jupiter.execution.parallel.mode.default=same_thread
+junit.jupiter.execution.parallel.mode.classes.default=concurrent
+```
+
+Running the methods of one class concurrently (`mode.default=concurrent`) is not supported
+when the environment and browser are set up in `@BeforeAll`.
+
 ## Examples
 
 Example setups are provided under `examples`.

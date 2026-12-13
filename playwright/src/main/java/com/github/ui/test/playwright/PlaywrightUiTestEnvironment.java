@@ -5,7 +5,6 @@ import com.github.ui.test.playwright.assertion.PlaywrightAssertFactory;
 import com.github.ui.test.playwright.component.PlaywrightComponentFactory;
 import com.github.ui.test.playwright.predicate.PlaywrightComponentPredicateFactory;
 import com.github.ui.test.playwright.selector.PlaywrightSelectorFactory;
-import com.microsoft.playwright.Playwright;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +22,6 @@ public class PlaywrightUiTestEnvironment extends UiTestEnvironment {
     private static final String DEFAULT_TEST_ID_ATTRIBUTE = "data-testid";
 
     private final Options options;
-    private final Playwright playwright;
     private final PlaywrightComponentFactory componentFactory = new PlaywrightComponentFactory();
     private final PlaywrightComponentPredicateFactory predicateFactory = new PlaywrightComponentPredicateFactory();
     private final PlaywrightSelectorFactory selectorFactory = new PlaywrightSelectorFactory();
@@ -34,10 +32,7 @@ public class PlaywrightUiTestEnvironment extends UiTestEnvironment {
     }
 
     public static void setup(Options options) {
-        ensureCorrectEnvironment(PlaywrightUiTestEnvironment.class, () -> {
-            var playwright = Playwright.create();
-            return new PlaywrightUiTestEnvironment(options, playwright);
-        });
+        ensureCorrectEnvironment(PlaywrightUiTestEnvironment.class, () -> new PlaywrightUiTestEnvironment(options));
     }
 
     public static PlaywrightUiTestEnvironment getEnvironment() {
@@ -49,8 +44,9 @@ public class PlaywrightUiTestEnvironment extends UiTestEnvironment {
         throw new IllegalStateException("Current UiTestEnvironment is not a playwright environment.");
     }
 
+    @Override
     public void close() {
-        playwright.close();
+        unregisterEnvironment();
     }
 
     @With
