@@ -12,6 +12,16 @@ public interface UiTestContext {
 
     void close();
 
+    /**
+     * Closes the context. Implementations may use the test result to decide which artifacts
+     * (e.g. traces) are kept.
+     *
+     * @param testFailed whether the test using this context has failed
+     */
+    default void close(boolean testFailed) {
+        close();
+    }
+
     <T extends UiTestPage> T openNewPage(Function<UiTestPageContext, T> pageConstructor, String baseUrl, String path);
 
     List<UiTestCookie> getCookies();

@@ -36,12 +36,22 @@ public class PlaywrightContext implements UiTestContext {
 
     @Override
     public void close() {
+        close(true);
+    }
+
+    @Override
+    public void close(boolean testFailed) {
         log.info("Closing test context for {}", testName);
 
-        if (!PlaywrightUiTestEnvironment.getEnvironment().getOptions().isTracesDisabled()) {
-            var path = Paths.get(outputDirectory, "traces", testName.replace('.', File.separatorChar) + ".zip");
-            browserContext.tracing().stop(new Tracing.StopOptions().setPath(path));
-            log.info("Traces of the UI test {} is saved in \n\n \t file://{} \n", testName, path.toAbsolutePath().getParent());
+        var options = PlaywrightUiTestEnvironment.getEnvironment().getOptions();
+        if (!options.isTracesDisabled()) {
+            if (testFailed || !options.isTracesOnlyOnFailure()) {
+                var path = Paths.get(outputDirectory, "traces", testName.replace('.', File.separatorChar) + ".zip");
+                browserContext.tracing().stop(new Tracing.StopOptions().setPath(path));
+                log.info("Traces of the UI test {} is saved in \n\n \t file://{} \n", testName, path.toAbsolutePath().getParent());
+            } else {
+                browserContext.tracing().stop();
+            }
         }
 
         browserContext.close();

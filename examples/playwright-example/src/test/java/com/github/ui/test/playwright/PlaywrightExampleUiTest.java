@@ -3,9 +3,12 @@ package com.github.ui.test.playwright;
 import com.github.ui.test.core.UiTestEnvironment;
 import com.github.ui.test.core.browser.UiTestBrowser;
 import com.github.ui.test.core.context.UiTestContext;
+import com.github.ui.test.core.junit.UiTestResult;
+import com.github.ui.test.core.junit.UiTestResultExtension;
 import com.github.ui.test.playwright.browser.PlaywrightBrowserType;
 import com.github.ui.test.playwright.page.TestPage;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -17,6 +20,7 @@ import java.util.UUID;
 import static com.github.ui.test.core.assertion.UiTestAssertions.assertThat;
 
 @Testcontainers
+@ExtendWith(UiTestResultExtension.class)
 class PlaywrightExampleUiTest {
 
     private static final PlaywrightBrowserType BROWSER_TYPE = PlaywrightBrowserType.FIREFOX;
@@ -31,7 +35,7 @@ class PlaywrightExampleUiTest {
 
     @BeforeAll
     static void setupPlaywrightEnvironment() {
-        PlaywrightUiTestEnvironment.setup();
+        PlaywrightUiTestEnvironment.setup(new PlaywrightUiTestEnvironment.Options().withTracesOnlyOnFailure(true));
         browser = BROWSER_TYPE.startBrowser();
     }
 
@@ -47,8 +51,8 @@ class PlaywrightExampleUiTest {
     }
 
     @AfterEach
-    void tearDown() {
-        context.close();
+    void tearDown(UiTestResult result) {
+        context.close(result.failed());
     }
 
     @Test

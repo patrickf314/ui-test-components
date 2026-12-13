@@ -60,9 +60,18 @@ public class PlaywrightUiTestEnvironment extends UiTestEnvironment {
         private final Duration timeout;
         private final String testIdAttribute;
         private final boolean tracesDisabled;
+        /**
+         * If enabled, traces are only saved for failed tests.
+         * Requires the context to be closed via {@link com.github.ui.test.core.context.UiTestContext#close(boolean)}.
+         */
+        private final boolean tracesOnlyOnFailure;
 
         public Options() {
-            this(Duration.ofSeconds(5), DEFAULT_TEST_ID_ATTRIBUTE, false);
+            this(Duration.ofSeconds(5), DEFAULT_TEST_ID_ATTRIBUTE, false, false);
+        }
+
+        public Options(Duration timeout, String testIdAttribute, boolean tracesDisabled) {
+            this(timeout, testIdAttribute, tracesDisabled, false);
         }
     }
 }
